@@ -1,0 +1,62 @@
+version: "3.1"
+
+services:
+  db:
+    container_name: db-test-louna
+    image: postgres
+    restart: always
+    volumes:
+      - ./volumes/postgres-user:/var/lib/postgresql/data:rw
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: postgres
+      PGDATA: "/var/lib/postgresql/data/pgdata"
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "PGPASSWORD=$$POSTGRES_PASSWORD pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    # healthcheck:
+    #   test: ["CMD-SHELL", "pg_isready -d postgres -U postgres"]
+    #   interval: 5s
+    #   timeout: 5s
+    #   retries: 5
+
+  db-init:
+    build:
+      context: .
+      dockerfile: ./Dockerfile
+    container_name: db-init
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: postgres
+      DB_HOST: db
+      DB_PORT: 5432
+    command: ["node", "db-init/start.js"]
+
+  redis:
+    image: redis:6-alpine
+    restart: always
+    volumes:
+      - ./volumes/redis:/data:rw,z
+    ports:
+      - "6379:6379"
+    expose:
+      - 6379
+    command: ["redis-server", "--requirepass", "password"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "password", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 3
