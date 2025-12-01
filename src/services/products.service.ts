@@ -15,8 +15,16 @@ import { configApp } from "../config";
 import { sql } from "../utils/db";
 import Decimal from "decimal.js";
 
+const encodedData = Buffer.from(
+  `${configApp.clientId}:${configApp.clientSecret}`
+).toString("base64");
+
+// Generate the Authorization header
+const authorizationHeaderString = `Basic ${encodedData}`;
+
 const headers = {
   "Accept-Encoding": "br",
+  Authorization: authorizationHeaderString,
 };
 
 const tradableTrueParams = new URLSearchParams({

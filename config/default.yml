@@ -12,5 +12,7 @@ redis:
   port: 6379
 
 app:
+  clientId: 4b970d56c48a4f06849e9a4869aa6972
+  clientSecret: dem4G0dbKbFRTeh2PFDAIG+tlggGOnGR+9olS359BtexnClJE4i2fec/5QPf+NEhnZp2GXtUH6+KH9JQirOCTA==
   productsTTLSeconds: 3600
   port: 3000
